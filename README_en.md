@@ -310,6 +310,7 @@ Downloading `.ipa` files from GitHub Releases directly through **iOS Safari** in
 <summary><strong>10. Where do I get MFi-v3 credentials? Why is there no Pairing / Device tab anymore? Does cellular data work?</strong></summary>
 
 - **Pre-built IPA for end users**: Install directly via **AltStore Classic's official built-in recommended sources**, or sign the ready-to-sign unsigned IPA published on GitHub Releases — you do not need to source MFi credentials yourself unless compiling from source (developers may apply for MFi-v3 credentials via Apple).
+- **No plaintext key in the IPA since v1.0.9**: The MFi credentials are now **encrypted into the binary and bound to the app's identity**, decrypted only in memory at runtime — unzipping the IPA no longer exposes a private-key file. Note this **raises the cost of extraction**; it is not absolute secrecy (the decryption logic still ships inside the app).
 - **No pairing or VPN since v1.0.3**: Reloc switched to the on-device virtual accessory architecture with three tabs (**Location / Settings / Diagnostics**). **No pairing files (`.plist` / `.rppairing`), PC/Mac, LocalDevVPN, or loopback tunnel is needed.**
 - **Full cellular support**: Works standalone over 4G/5G cellular data with no Wi-Fi required.
 </details>
