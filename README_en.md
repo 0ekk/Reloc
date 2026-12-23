@@ -302,8 +302,8 @@ Downloading `.ipa` files from GitHub Releases directly through **iOS Safari** in
 <summary><strong>9. Why does "1-Tap Refresh" open the main Settings page instead of Location Services, and can it toggle automatically?</strong></summary>
 
 - **Automatic toggling is not possible**: Non-jailbroken iOS strictly prohibits third-party apps from changing the system **Location Services** master switch, so manual toggling is still required to flush stubborn caches.
-- **Sub-page deep-link restriction**: Starting with iOS 18+, Apple restricts third-party apps from opening `App-Prefs:` / `prefs:` sub-menu URLs directly, so in-app buttons can only open Settings.
-- **One-step jump workaround**: Use Reloc's built-in **Apple Shortcuts** (or copy `prefs:root=Privacy&path=LOCATION` from **Settings → Shortcuts**) and chain Shortcuts' native **Open URL** action to jump straight to **Privacy & Security → Location Services**.
+- **Fixed in v1.0.8**: The in-app "1-Tap Refresh" button now attempts to open **Privacy & Security → Location Services** directly via an internal system interface. If the system refuses, it falls back to the main Settings page.
+- **Alternative**: If the button still cannot reach the page, use Reloc's built-in **Apple Shortcuts** with the **Open URL** action (`prefs:root=Privacy&path=LOCATION`) in the Shortcuts app to jump straight there.
 </details>
 
 <details>

@@ -1,0 +1,63 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Decode MFi credentials
+        env:
+          MFI_CERT: ${{ secrets.MFI_CERTIFICATE_P7B_B64 }}
+          MFI_KEY: ${{ secrets.MFI_IDENTITY_PK8_B64 }}
+        run: |
+          echo "$MFI_CERT" | base64 -d > Reloc/Resources/MFi/certificate.p7b
+          echo "$MFI_KEY"  | base64 -d > Reloc/Resources/MFi/identity.pk8
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project Reloc.xcodeproj \
+            -scheme Reloc \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+
+      - name: Package IPA
+        run: |
+          APP_PATH=$(find build -name "Reloc.app" -type d | head -1)
+          mkdir -p ipa/Payload
+          cp -r "$APP_PATH" ipa/Payload/
+          cd ipa && zip -r ../Reloc.ipa Payload
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reloc.ipa
+          path: Reloc.ipa
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Reloc.ipa
+          generate_release_notes: true

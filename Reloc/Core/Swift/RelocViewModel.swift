@@ -2964,12 +2964,55 @@ public final class RelocViewModel: ObservableObject {
     }
 
     public func openLocationServicesSettings() {
-        let candidates = [
-            "App-Prefs:root=Privacy&path=LOCATION",
-            "prefs:root=Privacy&path=LOCATION",
-            UIApplication.openSettingsURLString,
-        ]
-        openFirstSupportedURL(candidates)
+        Task { @MainActor [weak self] in
+            // iOS 18+ no longer follows App-Prefs:/prefs: sub-paths opened by an app, so launch Settings by
+            // bundle ID with the page link attached, then without it (Settings reopens on its last page).
+            // See docs/plans/2026-12-23-location-services-jump.md.
+            if #available(iOS 18.0, *) {
+                let page = URL(string: "settings-navigation://com.apple.Settings.PrivacyAndSecurity/LOCATION")
+                for link in [page, nil] {
+                    let opened = await Self.launchSettingsApp(link: link)
+                    self?.appendEvent(ProtocolEvent(
+                        name: "location_settings_launch",
+                        detail: "{\"event\":\"location_settings_launch\",\"with_link\":\(link != nil),\"success\":\(opened)}"
+                    ))
+                    if opened { return }
+                }
+            }
+            self?.openFirstSupportedURL([
+                "App-Prefs:root=Privacy&path=LOCATION",
+                "prefs:root=Privacy&path=LOCATION",
+                UIApplication.openSettingsURLString,
+            ])
+        }
+    }
+
+    /// Launches the Settings app through the private `LSApplicationWorkspace` API. Returns false when the API
+    /// is missing or the system refuses the request, so the caller can fall back to public URLs.
+    private nonisolated static func launchSettingsApp(link: URL?) async -> Bool {
+        let workspaceSelector = NSSelectorFromString("defaultWorkspace")
+        let launchSelector = NSSelectorFromString("openApplicationWithBundleIdentifier:configuration:completionHandler:")
+        let optionsSelector = NSSelectorFromString("setFrontBoardOptions:")
+        guard let workspaceClass = NSClassFromString("LSApplicationWorkspace") as? NSObject.Type,
+              workspaceClass.responds(to: workspaceSelector),
+              let workspace = workspaceClass.perform(workspaceSelector)?.takeUnretainedValue() as? NSObject,
+              workspace.responds(to: launchSelector),
+              let configuration = (NSClassFromString("_LSOpenConfiguration") as? NSObject.Type)?.init(),
+              configuration.responds(to: optionsSelector)
+        else { return false }
+
+        if let link {
+            configuration.perform(optionsSelector, with: ["__PayloadURL": link] as NSDictionary)
+        }
+
+        typealias Completion = @convention(block) (Bool, NSError?) -> Void
+        typealias Launch = @convention(c) (NSObject, Selector, NSString, NSObject, @escaping Completion) -> Void
+        let launch = unsafeBitCast(workspace.method(for: launchSelector), to: Launch.self)
+        return await withCheckedContinuation { continuation in
+            launch(workspace, launchSelector, "com.apple.Preferences", configuration) { success, _ in
+                continuation.resume(returning: success)
+            }
+        }
     }
 
     public func openAppSettings() {
