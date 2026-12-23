@@ -16,6 +16,12 @@ NS_ASSUME_NONNULL_BEGIN
                                   privateKeyData:(NSData *)pkcs8Data
                                            error:(NSError * _Nullable * _Nullable)error NS_DESIGNATED_INITIALIZER;
 
+/// Builds the signer from a PKCS#7 certificate container and a raw 32-byte P-256 private scalar
+/// (used by the embedded encrypted vault, which stores the scalar rather than a PKCS#8 wrapper).
+- (nullable instancetype)initWithCertificateData:(NSData *)pkcs7Data
+                                   rawP256Scalar:(NSData *)scalar
+                                           error:(NSError * _Nullable * _Nullable)error NS_DESIGNATED_INITIALIZER;
+
 - (instancetype)init NS_UNAVAILABLE;
 
 /// Signs a 32-byte prehashed MFi-v3 challenge and returns raw 64-byte `r || s`.

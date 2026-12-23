@@ -16,10 +16,10 @@ workflows:
     scripts:
       - name: Install XcodeGen
         script: brew install xcodegen
-      - name: Decode MFi credentials
+      - name: Embed encrypted MFi vault
         script: |
-          echo "$MFI_CERTIFICATE_P7B_B64" | base64 --decode > Reloc/Resources/MFi/certificate.p7b
-          echo "$MFI_IDENTITY_PK8_B64"    | base64 --decode > Reloc/Resources/MFi/identity.pk8
+          pip3 install cryptography
+          python3 scripts/embed_mfi_vault.py
       - name: Generate Xcode project
         script: xcodegen generate
       - name: Build unsigned

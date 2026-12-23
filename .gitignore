@@ -30,6 +30,7 @@ RelocTests/
 Rust/**/target/
 
 # Private Keys, Certificates, Provisioning Profiles & Pairing Records
+Reloc/Core/ObjC/RLMFiVaultData.generated.h
 Reloc/Resources/MFi/*
 !Reloc/Resources/MFi/.gitkeep
 *.p7b

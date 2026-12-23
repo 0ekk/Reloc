@@ -614,16 +614,7 @@ public final class CredentialStore {
     // MARK: - Internal Bundled MFi Signer
 
     public func loadBundledMFiSigner() -> RLMFiSigner? {
-        let bundle = Bundle.main
-        guard let certURL = bundle.url(forResource: "certificate", withExtension: "p7b", subdirectory: "MFi")
-                ?? bundle.url(forResource: "certificate", withExtension: "p7b"),
-              let keyURL = bundle.url(forResource: "identity", withExtension: "pk8", subdirectory: "MFi")
-                ?? bundle.url(forResource: "identity", withExtension: "pk8"),
-              let certData = try? Data(contentsOf: certURL),
-              let keyData = try? Data(contentsOf: keyURL) else {
-            return nil
-        }
-        return try? RLMFiSigner(certificateData: certData, privateKeyData: keyData)
+        return try? RLMFiVault.embeddedSigner()
     }
 }
 

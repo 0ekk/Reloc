@@ -34,9 +34,6 @@ targets:
         excludes:
           - "MFi"
           - "MFi/**"
-      - path: Reloc/Resources/MFi
-        buildPhase: resources
-        type: folder
     info:
       path: Reloc/Info.plist
       properties:

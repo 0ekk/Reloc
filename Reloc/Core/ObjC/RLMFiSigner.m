@@ -50,6 +50,12 @@ static NSData *RLRawRSToDER(NSData *rawRS) {
     return seq;
 }
 
+@interface RLMFiSigner ()
+- (nullable instancetype)rl_setupWithCertificateData:(NSData *)pkcs7Data
+                                              scalar:(NSData *)scalarD
+                                               error:(NSError * _Nullable * _Nullable)error;
+@end
+
 @implementation RLMFiSigner {
     SecKeyRef _privateKey;
     SecKeyRef _leafPublicKey;
@@ -72,16 +78,10 @@ static NSData *RLRawRSToDER(NSData *rawRS) {
     self = [super init];
     if (!self) return nil;
 
-    if (pkcs7Data.length == 0 || pkcs7Data.length > kRLMaxIdentityBytes ||
-        pkcs8Data.length == 0 || pkcs8Data.length > kRLMaxIdentityBytes) {
+    if (pkcs8Data.length == 0 || pkcs8Data.length > kRLMaxIdentityBytes) {
         if (error) {
             *error = RLMFiError(RLErrorInvalidIdentity, @"Identity files must contain 1..16384 bytes");
         }
-        return nil;
-    }
-
-    NSArray<NSData *> *certDERs = RLDERExtractPKCS7Certificates(pkcs7Data, error);
-    if (!certDERs) {
         return nil;
     }
 
@@ -104,6 +104,40 @@ static NSData *RLRawRSToDER(NSData *rawRS) {
 
     NSData *scalarD = RLDERExtractECP256PrivateScalar(innerKey, error);
     if (!scalarD) {
+        return nil;
+    }
+
+    return [self rl_setupWithCertificateData:pkcs7Data scalar:scalarD error:error];
+}
+
+- (nullable instancetype)initWithCertificateData:(NSData *)pkcs7Data
+                                   rawP256Scalar:(NSData *)scalar
+                                           error:(NSError * _Nullable * _Nullable)error {
+    self = [super init];
+    if (!self) return nil;
+
+    if (scalar.length != 32) {
+        if (error) {
+            *error = RLMFiError(RLErrorInvalidIdentity, @"Raw P-256 scalar must be exactly 32 bytes");
+        }
+        return nil;
+    }
+
+    return [self rl_setupWithCertificateData:pkcs7Data scalar:scalar error:error];
+}
+
+- (nullable instancetype)rl_setupWithCertificateData:(NSData *)pkcs7Data
+                                              scalar:(NSData *)scalarD
+                                               error:(NSError * _Nullable * _Nullable)error {
+    if (pkcs7Data.length == 0 || pkcs7Data.length > kRLMaxIdentityBytes) {
+        if (error) {
+            *error = RLMFiError(RLErrorInvalidIdentity, @"Certificate container must contain 1..16384 bytes");
+        }
+        return nil;
+    }
+
+    NSArray<NSData *> *certDERs = RLDERExtractPKCS7Certificates(pkcs7Data, error);
+    if (!certDERs) {
         return nil;
     }
 

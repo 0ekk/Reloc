@@ -398,6 +398,10 @@ public final class RelocViewModel: ObservableObject {
         self.isAppInForeground = UIApplication.shared.applicationState != .background
 
         self.mfiSigner = store.loadBundledMFiSigner()
+        let integrityScanSummary = RLIntegrityGuard.scanSummary()
+        Task { @MainActor [weak self] in
+            self?.appendEvent(ProtocolEvent(name: "integrity_scan", detail: integrityScanSummary))
+        }
         self.lastKnownRealLocation = store.loadCachedRealLocation()
         self.lastPersistedRealLocation = self.lastKnownRealLocation
         self.keepAlive.setBackgroundIndicatorEnabled(self.backgroundLocationIndicatorEnabled)
