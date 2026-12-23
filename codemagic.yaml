@@ -1,0 +1,40 @@
+workflows:
+  reloc-ipa:
+    name: Reloc unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - mfi
+      vars:
+        XCODE_SCHEME: "Reloc"
+      xcode: 16.2
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Decode MFi credentials
+        script: |
+          echo "$MFI_CERTIFICATE_P7B_B64" | base64 --decode > Reloc/Resources/MFi/certificate.p7b
+          echo "$MFI_IDENTITY_PK8_B64"    | base64 --decode > Reloc/Resources/MFi/identity.pk8
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build unsigned
+        script: |
+          xcodebuild build \
+            -project Reloc.xcodeproj \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+      - name: Package IPA
+        script: |
+          APP_PATH=$(find build -name "Reloc.app" -type d | head -1)
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r Reloc.ipa Payload
+    artifacts:
+      - Reloc.ipa
