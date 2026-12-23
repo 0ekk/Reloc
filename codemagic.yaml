@@ -8,7 +8,7 @@ workflows:
         - mfi
       vars:
         XCODE_SCHEME: "Reloc"
-      xcode: 16.2
+      xcode: latest
     scripts:
       - name: Install XcodeGen
         script: brew install xcodegen

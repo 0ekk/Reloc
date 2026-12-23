@@ -225,6 +225,7 @@ struct MapPickerView: View {
             .padding(.top, 8)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .toolbarBackground(.hidden, for: .tabBar)
         .relocOnChange(of: searchText) { newValue in
             handleSearchTextChange(newValue)
         }
