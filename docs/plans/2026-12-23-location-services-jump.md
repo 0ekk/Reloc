@@ -35,6 +35,6 @@ Rejected: `shortcuts://run-shortcut` needs each user to install a shortcut first
 
 - 2026-12-23: implemented in `Reloc/Core/Swift/RelocViewModel.swift`
   (`openLocationServicesSettings`, `launchSettingsApp`).
-- Verification: syntax parse only (Linux, no Xcode). Device test pending.
+- Verification: device-verified on iOS 27.3.1 (2026-12-23) — the refresh button lands on Privacy & Security -> Location Services.
 - README FAQ 9 updated in all four languages (zh, en, ja, ar) to reflect the fix.
 - Version bumped to 1.0.8 (build 9).

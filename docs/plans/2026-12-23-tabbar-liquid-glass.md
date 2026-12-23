@@ -36,7 +36,7 @@ glass capsule stays. So the line is not the defect; the build SDK was.
 ## Implementation record
 
 - 2026-12-23: restored the `.toolbarBackground` line; set Codemagic `xcode: latest`.
-- Verification: pending Codemagic rebuild on `xcode: latest` + device check that the Liquid Glass
-  tab bar shows on all three tabs on iOS 27.
+- Verification: device-verified on iOS 27.3.1 (2026-12-23) — the Codemagic `xcode: latest` build shows
+  the Liquid Glass tab bar on all three tabs.
 - Open risk: the project builds in Swift 5 language mode; if it fails to compile under the latest
   Xcode, pin `xcode` to a Xcode 26 version instead (still iOS 26 SDK, still Liquid Glass).
